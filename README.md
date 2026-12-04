@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="Assets/screenshot.png" alt="DiskSpace application screenshot" width="100%">
+  <img src="Assets/screenshot .png" alt="DiskSpace application screenshot" width="100%">
 </p>
 
 ## What it does
