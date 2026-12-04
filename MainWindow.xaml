@@ -110,28 +110,6 @@
             <Setter Property="Margin" Value="0,0,10,0"/>
         </Style>
 
-        <!-- Progress bar -->
-        <Style TargetType="ProgressBar" x:Key="SizeBar">
-            <Setter Property="Height" Value="8"/>
-            <Setter Property="Minimum" Value="0"/>
-            <Setter Property="Maximum" Value="100"/>
-            <Setter Property="Background" Value="{StaticResource BarTrack}"/>
-            <Setter Property="Foreground" Value="{StaticResource BarFill}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ProgressBar">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="999"
-                                Height="8" ClipToBounds="True">
-                            <Border x:Name="PART_Indicator"
-                                    Background="{TemplateBinding Foreground}"
-                                    HorizontalAlignment="Left" Height="8"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- List styling -->
         <Style TargetType="ListViewItem">
             <Setter Property="Padding" Value="0"/>
@@ -319,8 +297,16 @@
                     <GridViewColumn Header="SHARE" Width="170">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <ProgressBar Style="{StaticResource SizeBar}" Value="{Binding PercentOfTotal}"
-                                             Margin="10,4" VerticalAlignment="Center"/>
+                                <Grid Width="150" Height="8" Margin="10,4" ClipToBounds="True"
+                                      VerticalAlignment="Center">
+                                    <Border Background="{StaticResource BarTrack}" CornerRadius="999"/>
+                                    <Border Background="{StaticResource BarFill}" CornerRadius="999"
+                                            RenderTransformOrigin="0,0.5">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform ScaleX="{Binding ShareFraction}"/>
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Grid>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>

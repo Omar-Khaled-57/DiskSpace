@@ -10,32 +10,35 @@
 ## Build
 
 ```powershell
-dotnet build app/DiskSpace.csproj -c Debug
-dotnet build app/DiskSpace.csproj -c Release
+dotnet build DiskSpace.csproj -c Debug
+dotnet build DiskSpace.csproj -c Release
 ```
 
-Output: `app/bin/{Debug,Release}/net10.0-windows/DiskSpace.dll`. `app/Assets/App.ico` is embedded as `ApplicationIcon` + `Window.Icon` and added as a `Resource`.
+Output: `bin/{Debug,Release}/net10.0-windows/DiskSpace.dll`. `Assets/App.ico` is embedded as `ApplicationIcon` + `Window.Icon` and added as a `Resource`.
 
 ## Run
 
 ```powershell
-dotnet run --project app/DiskSpace.csproj
+dotnet run --project DiskSpace.csproj
 ```
 
 ## Watch
 
 ```powershell
-dotnet watch run --project app/DiskSpace.csproj
+dotnet watch run --project DiskSpace.csproj
 ```
 
-Or `cd app` then `dotnet watch run`. .NET Hot Reload applies where WPF supports it; otherwise it rebuilds + restarts.
+.NET Hot Reload applies where WPF supports it; otherwise it rebuilds + restarts.
 
 ## Layout
 
-- `app/` — WPF project.
+- `DiskSpace/` (repo root) — WPF project (`DiskSpace.csproj`, `*.xaml(.cs)`, `*.cs`).
 - `docs/` — this documentation.
+- `installer/` — Inno Setup installer (`DiskSpace.iss`, `build-installer.ps1`). Release **0.0.1**.
+- `dist/` — built installer output (`DiskSpace-0.0.1-Setup.exe`); committed for the release.
+- `artifacts/` — `dotnet publish` staging (`artifacts/publish`); **gitignored**.
 - `dev/` — **gitignored** planning + HTML prototype (`dev/PLAN.md`, `dev/prototype.html`). Not shipped.
-- `.gitignore` — `dev/`, `bin/`, `obj/`, `.vs`, etc.
+- `.gitignore` — `dev/`, `bin/`, `obj/`, `out/`, `artifacts/`, `.vs`, etc.
 
 ## Conventions
 
@@ -59,4 +62,4 @@ gitignored; `dist/` holds the built installer. See `README.md` → *Installer*.
 
 ## App icon
 
-`app/Assets/App.ico`. Set `<ApplicationIcon>Assets\App.ico</ApplicationIcon>`. `Window.Icon="pack://application:,,,/Assets/App.ico"`. Resource include. If replacing, supply a valid `.ico`.
+`Assets/App.ico`. Set `<ApplicationIcon>Assets\App.ico</ApplicationIcon>`. `Window.Icon="pack://application:,,,/Assets/App.ico"`. Resource include. If replacing, supply a valid `.ico`.

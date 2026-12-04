@@ -88,6 +88,8 @@ DiskSpace/
 ├── SizeFormatter.cs
 ├── Deleter.cs
 ├── DiskSpace.csproj
+├── installer/          Inno Setup installer (DiskSpace.iss + build-installer.ps1) — release 0.0.1
+├── dist/               built installer (DiskSpace-0.0.1-Setup.exe)
 └── docs/
 ```
 

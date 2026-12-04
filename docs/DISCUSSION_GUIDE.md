@@ -19,19 +19,19 @@ DiskSpace is a **simple WPF app** that shows a folder's **size on disk**, **what
 
 Build first:
 
-From `Piss/`:
+From the repo root (`DiskSpace/`):
 
 ```powershell
-dotnet build app/DiskSpace.csproj -c Release
-dotnet run --project app/DiskSpace.csproj
+dotnet build DiskSpace.csproj -c Release
+dotnet run --project DiskSpace.csproj
 # or watch while discussing:
-dotnet watch run --project app/DiskSpace.csproj
+dotnet watch run --project DiskSpace.csproj
 ```
 
-From `Piss/app`, use `DiskSpace.csproj`. From `D:\here comes the workshop`, use `Piss/app/DiskSpace.csproj`. In this session, watch is:
+The project file is `DiskSpace.csproj`. From `D:\here comes the workshop`, use `Piss\DiskSpace\DiskSpace.csproj`. In this session, watch is:
 
 ```powershell
-dotnet watch run --project Piss/app/DiskSpace.csproj
+dotnet watch run --project DiskSpace.csproj
 ```
 
 1. **On launch** — it scans your user profile; `Scanning…`, then `Ready`.
@@ -41,7 +41,7 @@ dotnet watch run --project Piss/app/DiskSpace.csproj
 5. **Refresh** — rescan the same root. Note `DRIVE FREE` and totals.
 6. **Delete safely** — **make a throwaway temp folder with dummy files first.** Click `Delete`. Show confirmation (name, path, size, **cannot be undone**, default **No**). **Cancel** once. **Confirm** once on a dummy file. Show row removed, totals recomputed, `DRIVE FREE` updated. Explain **permanent, not Recycle Bin**, to reclaim space.
 7. **Failure case** — if possible, delete something inaccessible or locked; show `Delete failed` + reason + row stays. Nothing crashes.
-8. **App icon** — taskbar + window + `app/Assets/App.ico`.
+8. **App icon** — taskbar + window + `Assets/App.ico`.
 9. **Docs** — `README.md`, `docs/`.
 
 **Do not** demonstrate permanent delete on real files. Use a temp copy.
@@ -50,16 +50,16 @@ dotnet watch run --project Piss/app/DiskSpace.csproj
 
 | File | What it does | Good discussion point |
 |---|---|---|
-| `app/MainWindow.xaml` | Layout matching `dev/prototype.html`; toolbar; summary; `GridView`; `ProgressBar` share; `Delete`. | WPF XAML; styles; `↑` `UpButton`; hover `Foreground=Black` on `Refresh`. |
-| `app/MainWindow.xaml.cs` | Owns state; `RescanAsync`; `RefreshEntries`; `UpdateSummary`; `UpdateDrive`; `DeleteEntryAsync`. | UI thread vs `Task.Run`; `ObservableCollection`; sorting; confirmation; `RecalcTotals`. |
-| `app/DiskSpaceScanner.cs` | One recursive pass; `FolderNode` tree; `EnumerationOptions`; skip inaccessible + reparse; `CancellationToken`. | What `TotalSizeOnDisk` means; why skip symlinks/junctions; why `IgnoreInaccessible`. |
-| `app/SizeOnDiskCalculator.cs` | **Size on disk**: `GetCompressedFileSizeW` + round up to cluster size (`GetDiskFreeSpaceW`; 4096); `RoundUpToCluster`. | Size on disk vs logical length; cluster rounding; NTFS compression/sparse; known hard-link simplification. |
-| `app/FolderNode.cs` | `FolderNode` + `ScannedFile`. | Tree shape; `Parent`; recursive totals. |
-| `app/DiskSpaceEntry.cs` | Bindable row + display strings. | `PercentOfTotal`; `Type`; `SizeOnDiskDisplay`. |
-| `app/SizeFormatter.cs` | Human-readable bytes. | 1024 vs 1000; formatting. |
-| `app/Deleter.cs` | Permanent best-effort delete; `DeleteResult`; clear `ReadOnly`; recursive; never throws. | "delete if possible"; exceptions; no Recycle Bin. |
-| `app/Assets/App.ico` | App + window icon. | `ApplicationIcon`, `Window.Icon`, `Resource`. |
-| `app/DiskSpace.csproj` | `net10.0-windows`, `UseWPF`, no packages. | WPF + Windows-only. |
+| `MainWindow.xaml` | Layout matching `dev/prototype.html`; toolbar; summary; `GridView`; share bar (`ScaleTransform` + `ShareFraction`, no `ProgressBar`); `Delete`. | WPF XAML; styles; `↑` `UpButton`; hover `Foreground=Black` on `Refresh`. |
+| `MainWindow.xaml.cs` | Owns state; `RescanAsync`; `RefreshEntries`; `UpdateSummary`; `UpdateDrive`; `DeleteEntryAsync`. | UI thread vs `Task.Run`; `ObservableCollection`; sorting; confirmation; `RecalcTotals`. |
+| `DiskSpaceScanner.cs` | One recursive pass; `FolderNode` tree; `EnumerationOptions`; skip inaccessible + reparse; `CancellationToken`. | What `TotalSizeOnDisk` means; why skip symlinks/junctions; why `IgnoreInaccessible`. |
+| `SizeOnDiskCalculator.cs` | **Size on disk**: `GetCompressedFileSizeW` + round up to cluster size (`GetDiskFreeSpaceW`; 4096); `RoundUpToCluster`. | Size on disk vs logical length; cluster rounding; NTFS compression/sparse; known hard-link simplification. |
+| `FolderNode.cs` | `FolderNode` + `ScannedFile`. | Tree shape; `Parent`; recursive totals. |
+| `DiskSpaceEntry.cs` | Bindable row + display strings. | `PercentOfTotal`; `ShareFraction`; `Type`; `SizeOnDiskDisplay`. |
+| `SizeFormatter.cs` | Human-readable bytes. | 1024 vs 1000; formatting. |
+| `Deleter.cs` | Permanent best-effort delete; `DeleteResult`; clear `ReadOnly`; recursive; never throws. | "delete if possible"; exceptions; no Recycle Bin. |
+| `Assets/App.ico` | App + window icon. | `ApplicationIcon`, `Window.Icon`, `Resource`. |
+| `DiskSpace.csproj` | `net10.0-windows`, `UseWPF`, no packages. | WPF + Windows-only. |
 
 **Simple comments** in code explain what each type/field/method does; useful for a code walkthrough.
 
@@ -78,7 +78,7 @@ dotnet watch run --project Piss/app/DiskSpace.csproj
 - `Task.Run`, `CancellationToken`, cancel previous. One tree per scan. No live watching; `Refresh`. `SetBusy`.
 
 ### WPF architecture
-- Single window, code-behind, `ObservableCollection`, no external packages, no MVVM framework. Bindings `Name`, `SizeOnDiskDisplay`, `PercentDisplay`, `PercentOfTotal`, etc. `ProgressBar.PART_Indicator`. `Segoe UI` + `Segoe MDL2 Assets`. `OpenFolderDialog`. `DriveInfo`.
+- Single window, code-behind, `ObservableCollection`, no external packages, no MVVM framework. Bindings `Name`, `SizeOnDiskDisplay`, `PercentDisplay`, `PercentOfTotal`, `ShareFraction`, etc. Share bar `ScaleTransform.ScaleX` bound to `ShareFraction` (0–1). `Segoe UI` + `Segoe MDL2 Assets`. `OpenFolderDialog`. `DriveInfo`.
 
 ### Deletion safety
 - Explicit `YesNo`, default `No`, `MessageBoxImage.Warning`. Permanent. Confirmation shows path + size + **cannot be undone**. **Never** auto-delete. **Refuse** scan root / current folder. Failure doesn't change list. `ReadOnly` cleared best-effort. No Recycle Bin. No Undo. See [DELETION](DELETION.md).
@@ -110,7 +110,7 @@ dotnet watch run --project Piss/app/DiskSpace.csproj
 
 **Refresh hover?** `IsMouseOver` → `Foreground=Black`. (Currently hover background lightens.)
 
-**App icon?** `app/Assets/App.ico`, `ApplicationIcon`, `Window.Icon`, `Resource`. Proper `.ico`. 
+**App icon?** `Assets/App.ico`, `ApplicationIcon`, `Window.Icon`, `Resource`. Proper `.ico`. 
 
 **MVVM?** Simple app: code-behind + `ObservableCollection`. Trade-off. Logic separated (`DiskSpaceScanner`, `SizeOnDiskCalculator`, `Deleter`). Could refactor to MVVM.
 
@@ -130,7 +130,7 @@ dotnet watch run --project Piss/app/DiskSpace.csproj
 
 ## Limitations
 
-- Windows-only; no live updating; no Recycle Bin; no admin; no undo; hard links counted per link; reparse points skipped; folder's own directory entry not counted; no streaming for huge drives; no MVVM; no tests; no settings; `PART_Indicator` bar. 
+- Windows-only; no live updating; no Recycle Bin; no admin; no undo; hard links counted per link; reparse points skipped; folder's own directory entry not counted; no streaming for huge drives; no MVVM; no tests; no settings; `ScaleTransform` share bar (not `ProgressBar`/`PART_Indicator`). 
 - `Directory.Delete(recursive)` can fail if child inaccessible/locked; reported. 
 - No `CancellationToken` exposed in UI for cancel; rescan cancels previous. 
 - No live `FileSystemWatcher`. 

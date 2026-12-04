@@ -27,7 +27,7 @@ result   = clusters * clusterSize
 
 ## Share
 
-`PercentOfTotal = sizeOnDisk * 100 / totalOfCurrentFolder`. `totalOfCurrentFolder = current.TotalSizeOnDisk`. 0 if total=0. **%** shows `0.0`; **SHARE** bar value 0–100; tiny items show `0.0%`. Not "% of drive".
+`PercentOfTotal = sizeOnDisk * 100 / totalOfCurrentFolder`. `totalOfCurrentFolder = current.TotalSizeOnDisk`. 0 if total=0. **%** shows `0.0` (`PercentOfTotal`, 0–100); **SHARE** bar length = `ShareFraction` = `clamp(PercentOfTotal / 100, 0, 1)` (0–1) via `ScaleX`; tiny items show `0.0%`. Not "% of drive".
 
 ## Totals
 

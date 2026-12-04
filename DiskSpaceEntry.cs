@@ -17,6 +17,7 @@ public sealed class DiskSpaceEntry
     // Display strings used by the grid.
     public string SizeOnDiskDisplay => SizeFormatter.Format(SizeOnDisk);
     public string PercentDisplay => PercentOfTotal.ToString("0.0", CultureInfo.CurrentCulture) + "%";
+    public double ShareFraction => Math.Clamp(PercentOfTotal / 100.0, 0, 1);
     public string LastModifiedDisplay => LastModified?.ToString("yyyy-MM-dd HH:mm") ?? "";
     public string TypeDisplay => Type;
 }

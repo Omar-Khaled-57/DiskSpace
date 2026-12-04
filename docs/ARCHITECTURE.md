@@ -6,13 +6,13 @@ Simple WPF app, code-behind + `ObservableCollection`, no MVVM framework, no exte
 
 | File | Responsibility |
 |---|---|
-| `MainWindow.xaml` | Layout matching `dev/prototype.html`; styles; summary; `ListView`/`GridView`; `ProgressBar` share; `Delete`. |
+| `MainWindow.xaml` | Layout matching `dev/prototype.html`; styles; summary; `ListView`/`GridView`; share bar (`ScaleTransform` on a `Border`, bound to `ShareFraction`, 0–1); `Delete`. |
 | `MainWindow.xaml.cs` | State, toolbar handlers, scan orchestration, list population, summary, status, delete flow, total recomputation. |
 | `DiskSpaceScanner.cs` | Recursive scan building a `FolderNode` tree; `EnumerationOptions.IgnoreInaccessible`; skip `ReparsePoint`; per-node try/catch; `CancellationToken`. |
 | `FolderNode.cs` | `FolderNode` (`Name`, `FullPath`, `Parent`, `Folders`, `Files`, `TotalSizeOnDisk`, `FileCount`, `FolderCount`) + `ScannedFile`. |
 | `SizeOnDiskCalculator.cs` | Size on disk: `GetCompressedFileSizeW` + round up to cluster size (`GetDiskFreeSpaceW`, default 4096); `RoundUpToCluster`; per-volume cluster cache; reparse handling; `PInvoke`. |
 | `SizeFormatter.cs` | Human-readable bytes (`B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, 1024-based, `0.##`). |
-| `DiskSpaceEntry.cs` | Bindable row: `Name`, `FullPath`, `IsDirectory`, `SizeOnDisk`, `Type`, `LastModified`, `PercentOfTotal` + display props. |
+| `DiskSpaceEntry.cs` | Bindable row: `Name`, `FullPath`, `IsDirectory`, `SizeOnDisk`, `Type`, `LastModified`, `PercentOfTotal` + display props; `ShareFraction` (`PercentOfTotal`/100, clamped 0–1) drives the share bar. |
 | `Deleter.cs` | Permanent best-effort delete; clear `ReadOnly`; `Directory.Delete(recursive)` / `File.Delete`; `DeleteResult`; never throws; skip reparse in cleanup. |
 | `Assets/App.ico` | Application + window icon (`ApplicationIcon`, `Window.Icon`). |
 
@@ -44,4 +44,4 @@ Simple WPF app, code-behind + `ObservableCollection`, no MVVM framework, no exte
 - Single scan root; no live `FileSystemWatcher`.
 - Tree built once per scan; deletions update in memory + rescan not required.
 - Hard links, reparse points, network-of-hardlinks not de-duplicated.
-- `PART_Indicator` `ProgressBar` for share bar.
+- Share bar is a `ScaleTransform`-scaled `Border` bound to `ShareFraction` (0–1), not a `ProgressBar`; no `PART_Indicator`.
