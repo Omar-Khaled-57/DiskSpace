@@ -1,70 +1,105 @@
-# DiskSpace
+# <img src="Assets/App.png" alt="" width="48" align="center"> DiskSpace
 
-A **simple WPF app** (.NET 10, Windows) that shows a folder's **size on disk** and **what is taking that space**, with the ability to **delete items if possible**.
+<p>
+  <strong>A fast, focused disk usage explorer for Windows.</strong><br>
+  Find out what is taking space on your drive and remove unwanted items safely.
+</p>
 
-- Pick any folder or drive (`Browse…`); it scans recursively off the UI thread.
-- Children are sorted by size with a proportional **share** bar and **%** of the total.
-- Double-click a folder to drill in.
-- `Refresh` rescans; `Browse…` picks a new root.
-- `Delete` on any row deletes a file/folder **permanently** after a confirmation; failures are reported, not fatal. See [Deletion](docs/DELETION.md).
+<p>
+  <img src="https://img.shields.io/badge/platform-Windows-2563EB?style=flat-square" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square" alt=".NET 10">
+  <img src="https://img.shields.io/badge/UI-WPF-0078D4?style=flat-square" alt="WPF">
+</p>
 
-> **Size on disk** = allocated bytes, not just logical length. See [Size on disk](docs/SIZE_ON_DISK.md).
+<p align="center">
+  <img src="Assets/screenshot.png" alt="DiskSpace application screenshot" width="100%">
+</p>
+
+## What it does
+
+| | |
+| --- | --- |
+| **Scan recursively** | Choose any folder or drive and scan it without blocking the interface |
+| **See real disk usage** | Display allocated size on disk, including cluster rounding and NTFS compression where supported |
+| **Spot large items** | Sort children by size with a share bar and percentage of the parent |
+| **Navigate quickly** | Double-click folders to drill in, or use the Up button to move back |
+| **Delete safely** | Permanently delete a file or folder only after an explicit confirmation |
+| **Refresh anytime** | Rescan the current folder with one click |
+
+> [!NOTE]
+> **Size on disk** means allocated bytes, not just the logical file length. See [Size on disk](docs/SIZE_ON_DISK.md).
 
 ## Requirements
 
-- Windows 10/11
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (`net10.0-windows`, WPF `Microsoft.WindowsDesktop.App`)
-- No external NuGet packages
+- Windows 10 or Windows 11
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- WPF workload support for `net10.0-windows`
 
 ## Run
 
-From `Piss/`:
-
 ```powershell
-dotnet run --project app/DiskSpace.csproj
+dotnet run --project DiskSpace.csproj
 ```
 
-## Watch (rebuild + restart on changes)
+## Watch for changes
 
 ```powershell
-dotnet watch run --project app/DiskSpace.csproj
+dotnet watch run --project DiskSpace.csproj
 ```
-
-(If you `cd app`, use `dotnet watch run`.)
 
 ## Build
 
 ```powershell
-dotnet build app/DiskSpace.csproj -c Release
+dotnet build DiskSpace.csproj -c Release
 ```
 
-## Layout
+## Installer
 
-```
-Piss/
-  app/                 WPF project (DiskSpace, net10.0-windows, UseWPF)
-    MainWindow.xaml(.cs)
-    DiskSpaceScanner.cs
-    SizeOnDiskCalculator.cs
-    DiskSpaceEntry.cs
-    FolderNode.cs
-    SizeFormatter.cs
-    Deleter.cs
-    Assets/App.ico     application + window icon
-    DiskSpace.csproj
-  docs/                documentation (this folder)
-  dev/                 gitignored planning + HTML prototype (not shipped)
-    PLAN.md
-    prototype.html
-  .gitignore           ignores dev/, bin/, obj/, ...
-  README.md
+**DiskSpace 0.0.1** ships as a per-user Windows installer (**Inno Setup 6**, no admin
+rights required). The installer bundles a self-contained .NET 10 runtime, installs to
+`%LOCALAPPDATA%\Programs\DiskSpace`, adds Start-Menu (+ optional Desktop) shortcuts,
+and registers an uninstaller (`DiskSpace` in Apps & Features).
+
+Build it:
+
+```powershell
+# one-time: winget install JRSoftware.InnoSetup
+pwsh installer/build-installer.ps1            # -> dist/DiskSpace-0.0.1-Setup.exe
 ```
 
-## Visual design
+`installer/build-installer.ps1` runs `dotnet publish` (self-contained `win-x64` ->
+`artifacts/publish`) then compiles `installer/DiskSpace.iss`. Pass `-Version 0.0.1`
+or `-SelfContained:$false` (smaller installer; needs the .NET 10 **Desktop Runtime**
+on the target machine). Release artifact: `dist/DiskSpace-0.0.1-Setup.exe`.
 
-The UI matches the standalone prototype in `dev/prototype.html` (gitignored): same layout, columns, colors, labels, share bars, and `Delete` buttons. `dev/` is planning scratch, not part of the app.
+## Project layout
 
-## Docs
+```text
+DiskSpace/
+├── Assets/
+│   ├── App.ico
+│   ├── App.png
+│   └── screenshot.png
+├── MainWindow.xaml(.cs)
+├── DiskSpaceScanner.cs
+├── SizeOnDiskCalculator.cs
+├── DiskSpaceEntry.cs
+├── FolderNode.cs
+├── SizeFormatter.cs
+├── Deleter.cs
+├── DiskSpace.csproj
+└── docs/
+```
+
+## Deleting items
+
+DiskSpace uses permanent deletion, not the Recycle Bin. Before deleting a file or folder, the app asks for confirmation and clearly warns that the action cannot be undone.
+
+The app refuses to delete the scan root itself, and failures such as permission or file-lock errors are reported without crashing or removing the row.
+
+Read [Deletion safety](docs/DELETION.md) before testing this feature.
+
+## Documentation
 
 - [User guide](docs/USER_GUIDE.md)
 - [Architecture](docs/ARCHITECTURE.md)
@@ -72,7 +107,7 @@ The UI matches the standalone prototype in `dev/prototype.html` (gitignored): sa
 - [Size on disk](docs/SIZE_ON_DISK.md)
 - [Deletion safety](docs/DELETION.md)
 - [Discussion & demo guide](docs/DISCUSSION_GUIDE.md)
-- [Docs index](docs/README.md)
+- [Documentation index](docs/README.md)
 
 ## License
 

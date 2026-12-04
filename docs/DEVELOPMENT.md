@@ -49,6 +49,14 @@ Or `cd app` then `dotnet watch run`. .NET Hot Reload applies where WPF supports 
 
 `DiskSpaceScanner`, `SizeOnDiskCalculator`, `SizeFormatter` are public; can be referenced from a small console `net10.0-windows` project to verify totals on a known temp tree. No unit-test project is included to keep it simple.
 
+## Installer
+
+A per-user Windows installer (**Inno Setup 6**) is built with `installer/build-installer.ps1`
+(→ `dist/DiskSpace-0.0.1-Setup.exe`); script `installer/DiskSpace.iss`. Requires Inno Setup
+6 (`winget install JRSoftware.InnoSetup`). Version **0.0.1** is set in `DiskSpace.csproj`
+(`<Version>`) and stamped onto the app + installer. Working output `artifacts/` is
+gitignored; `dist/` holds the built installer. See `README.md` → *Installer*.
+
 ## App icon
 
 `app/Assets/App.ico`. Set `<ApplicationIcon>Assets\App.ico</ApplicationIcon>`. `Window.Icon="pack://application:,,,/Assets/App.ico"`. Resource include. If replacing, supply a valid `.ico`.
