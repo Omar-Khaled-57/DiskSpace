@@ -1,0 +1,26 @@
+# Planning + prototyping scratch space (not part of the shipped app)
+dev/
+
+# Build output
+bin/
+obj/
+out/
+artifacts/
+
+# Visual Studio / .NET
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+*.log
+
+# Local environment
+.env
+.env.local
+
+# OS noise
+Thumbs.db
+.DS_Store
+desktop.ini
