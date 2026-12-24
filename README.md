@@ -59,7 +59,7 @@ dotnet build DiskSpace.csproj -c Release
 
 ## Installer
 
-**DiskSpace 0.0.1** ships as a per-user Windows installer (**Inno Setup 6**, no admin
+**DiskSpace 0.0.2** ships as a per-user Windows installer (**Inno Setup 6**, no admin
 rights required). The installer bundles a self-contained .NET 10 runtime, installs to
 `%LOCALAPPDATA%\Programs\DiskSpace`, adds Start-Menu (+ optional Desktop) shortcuts,
 and registers an uninstaller (`DiskSpace` in Apps & Features).
@@ -68,13 +68,13 @@ Build it:
 
 ```powershell
 # one-time: winget install JRSoftware.InnoSetup
-pwsh installer/build-installer.ps1            # -> dist/DiskSpace-0.0.1-Setup.exe
+pwsh installer/build-installer.ps1            # -> dist/DiskSpace-0.0.2-Setup.exe
 ```
 
 `installer/build-installer.ps1` runs `dotnet publish` (self-contained `win-x64` ->
-`artifacts/publish`) then compiles `installer/DiskSpace.iss`. Pass `-Version 0.0.1`
+`artifacts/publish`) then compiles `installer/DiskSpace.iss`. Pass `-Version 0.0.2`
 or `-SelfContained:$false` (smaller installer; needs the .NET 10 **Desktop Runtime**
-on the target machine). Release artifact: `dist/DiskSpace-0.0.1-Setup.exe`.
+on the target machine). Release artifact: `dist/DiskSpace-0.0.2-Setup.exe`.
 
 ## Project layout
 
@@ -95,8 +95,8 @@ DiskSpace/
 ├── SizeFormatter.cs
 ├── Deleter.cs
 ├── DiskSpace.csproj
-├── installer/          Inno Setup installer (DiskSpace.iss + build-installer.ps1) — release 0.0.1
-├── dist/               built installer (DiskSpace-0.0.1-Setup.exe)
+├── installer/          Inno Setup installer (DiskSpace.iss + build-installer.ps1) — release 0.0.2
+├── dist/               built installer (DiskSpace-0.0.2-Setup.exe)
 └── docs/
 ```
 

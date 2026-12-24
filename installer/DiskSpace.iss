@@ -2,7 +2,7 @@
 ; Build with:  installer\build-installer.ps1   (or:  ISCC.exe installer\DiskSpace.iss)
 ;
 ; Produces a per-user Windows installer (no admin rights required):
-;   dist\DiskSpace-0.0.1-Setup.exe
+;   dist\DiskSpace-0.0.2-Setup.exe
 
 #define AppName        "DiskSpace"
 #define AppExeName     "DiskSpace.exe"
@@ -11,7 +11,7 @@
 #define AppIconFile    "..\Assets\App.ico"
 
 #ifndef AppVersion
-  #define AppVersion "0.0.1"
+  #define AppVersion "0.0.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\artifacts\publish"
@@ -20,7 +20,7 @@
   #define OutputDir "..\dist"
 #endif
 #ifndef OutputBaseFilename
-  #define OutputBaseFilename "DiskSpace-0.0.1-Setup"
+  #define OutputBaseFilename "DiskSpace-0.0.2-Setup"
 #endif
 
 [Setup]

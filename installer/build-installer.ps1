@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Build the DiskSpace Windows installer (Inno Setup) for release 0.0.1.
+    Build the DiskSpace Windows installer (Inno Setup) for release 0.0.2.
 
 .DESCRIPTION
     1. `dotnet publish` the WPF app as a self-contained win-x64 build into artifacts/publish.
@@ -8,7 +8,7 @@
     3. Write dist/DiskSpace-<Version>-Setup.exe.
 
 .PARAMETER Version
-    Version to stamp on the app and installer. Default 0.0.1.
+    Version to stamp on the app and installer. Default 0.0.2.
 
 .PARAMETER SelfContained
     Self-contained publish (bundles .NET 10 runtime). Default $true.
@@ -20,11 +20,11 @@
 .EXAMPLE
     pwsh installer/build-installer.ps1
 .EXAMPLE
-    pwsh installer/build-installer.ps1 -Version 0.0.1 -SelfContained:$true
+    pwsh installer/build-installer.ps1 -Version 0.0.2 -SelfContained:$true
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = '0.0.1',
+    [string]$Version = '0.0.2',
     [bool]$SelfContained = $true,
     [string]$Configuration = 'Release',
     [string]$Runtime = 'win-x64'
