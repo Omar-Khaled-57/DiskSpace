@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace DiskSpace;
@@ -24,6 +26,11 @@ public partial class MainWindow : Window
     private string _rootPath = ""; // Scan root path. Used by Refresh + drive info.
     private CancellationTokenSource? _cts; // Cancels a previous scan when rescanning.
     private DateTime? _lastScanned; // When the current tree was built.
+
+    // Blue header loading bar state (see dev/loading bar.txt).
+    private DispatcherTimer? _loadingTimer;       // Trickles progress while busy.
+    private DispatcherTimer? _loadingResetTimer;  // Clears the bar after the fade-out.
+    private double _loadingProgress;              // Percent, 0-100.
 
     // Bound by XAML: ItemsSource="{Binding Entries}".
     public ObservableCollection<DiskSpaceEntry> Entries => _entries;
@@ -277,7 +284,7 @@ public partial class MainWindow : Window
             : "last scanned " + _lastScanned.Value.ToString("yyyy-MM-dd HH:mm");
     }
 
-    // Wait cursor + disable scan buttons while busy.
+    // Wait cursor + disable scan buttons + loading bar while busy.
     private void SetBusy(bool busy, string? message)
     {
         Cursor = busy ? Cursors.Wait : Cursors.Arrow;
@@ -286,15 +293,86 @@ public partial class MainWindow : Window
             UpButton.IsEnabled = false;
             BrowseButton.IsEnabled = false;
             RefreshButton.IsEnabled = false;
+            StartLoading();
         }
         else
         {
             BrowseButton.IsEnabled = true;
             RefreshButton.IsEnabled = true;
             UpdateUpButton();
+            StopLoading();
         }
         if (message is not null)
             MessageText.Text = message;
+    }
+
+    // ---- Loading bar ------------------------------------------------------
+
+    // Start the blue header bar: jump to 8%, fade in, then trickle toward the right.
+    private void StartLoading()
+    {
+        _loadingResetTimer?.Stop();
+        _loadingTimer?.Stop();
+        _loadingProgress = 8;
+        UpdateLoadingBarWidth();
+
+        LoadingBar.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(1, TimeSpan.FromSeconds(0.2)));
+
+        _loadingTimer ??= new DispatcherTimer(
+            TimeSpan.FromMilliseconds(50), DispatcherPriority.Render, OnLoadingTick, Dispatcher);
+        _loadingTimer.Start();
+    }
+
+    // Decelerating trickle toward ~92%, like dev/loading bar.txt.
+    private void OnLoadingTick(object? sender, EventArgs e)
+    {
+        _loadingProgress += Math.Max((92 - _loadingProgress) * 0.025, 0.03);
+        UpdateLoadingBarWidth();
+    }
+
+    private void UpdateLoadingBarWidth()
+    {
+        double width = LoadingBar.ActualWidth * _loadingProgress / 100.0;
+        LoadingBarFill.Width = width;
+        LoadingBarGlow.Width = width;
+    }
+
+    private void LoadingBar_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_loadingTimer?.IsEnabled == true) UpdateLoadingBarWidth();
+    }
+
+    // Work finished: snap to 100%, hold briefly, fade out, then reset to 0.
+    private void StopLoading()
+    {
+        if (_loadingTimer is null || !_loadingTimer.IsEnabled) return;
+        _loadingTimer.Stop();
+        _loadingProgress = 100;
+        UpdateLoadingBarWidth();
+
+        LoadingBar.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, TimeSpan.FromSeconds(0.3))
+        {
+            BeginTime = TimeSpan.FromSeconds(0.26),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        });
+
+        _loadingResetTimer ??= new DispatcherTimer(
+            TimeSpan.FromMilliseconds(600), DispatcherPriority.Render, OnLoadingReset, Dispatcher);
+        _loadingResetTimer.Stop();
+        _loadingResetTimer.Start();
+    }
+
+    private void OnLoadingReset(object? sender, EventArgs e)
+    {
+        _loadingResetTimer?.Stop();
+        // A new loading cycle may have started while the previous one faded out.
+        if (_loadingTimer?.IsEnabled == true) return;
+
+        LoadingBar.BeginAnimation(UIElement.OpacityProperty, null);
+        LoadingBar.Opacity = 0;
+        _loadingProgress = 0;
+        UpdateLoadingBarWidth();
     }
 
     // ---- Deletion ---------------------------------------------------------

@@ -6,13 +6,14 @@ Simple WPF app, code-behind + `ObservableCollection`, no MVVM framework, no exte
 
 | File | Responsibility |
 |---|---|
-| `MainWindow.xaml` | Layout matching `dev/prototype.html`; styles; summary; `ListView`/`GridView`; share bar (`ScaleTransform` on a `Border`, bound to `ShareFraction`, 0–1); `Delete`. |
+| `MainWindow.xaml` | Layout matching `dev/prototype.html`; styles; summary; `ListView`/`GridView`; pill-shaped share bar (`CornerRadius="4"` on an 8px height, width via `ShareWidthConverter` from `ShareFraction`); blue header loading bar (gradient + blurred glow + bright leading tip, see `dev/loading bar.txt`); `Delete`. |
 | `MainWindow.xaml.cs` | State, toolbar handlers, scan orchestration, list population, summary, status, delete flow, total recomputation. |
 | `DiskSpaceScanner.cs` | Recursive scan building a `FolderNode` tree; `EnumerationOptions.IgnoreInaccessible`; skip `ReparsePoint`; per-node try/catch; `CancellationToken`. |
 | `FolderNode.cs` | `FolderNode` (`Name`, `FullPath`, `Parent`, `Folders`, `Files`, `TotalSizeOnDisk`, `FileCount`, `FolderCount`) + `ScannedFile`. |
 | `SizeOnDiskCalculator.cs` | Size on disk: `GetCompressedFileSizeW` + round up to cluster size (`GetDiskFreeSpaceW`, default 4096); `RoundUpToCluster`; per-volume cluster cache; reparse handling; `PInvoke`. |
 | `SizeFormatter.cs` | Human-readable bytes (`B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, 1024-based, `0.##`). |
 | `DiskSpaceEntry.cs` | Bindable row: `Name`, `FullPath`, `IsDirectory`, `SizeOnDisk`, `Type`, `LastModified`, `PercentOfTotal` + display props; `ShareFraction` (`PercentOfTotal`/100, clamped 0–1) drives the share bar. |
+| `ShareWidthConverter.cs` | `IValueConverter` turning `ShareFraction` into the share bar's pixel width (track width via `ConverterParameter`). |
 | `Deleter.cs` | Permanent best-effort delete; clear `ReadOnly`; `Directory.Delete(recursive)` / `File.Delete`; `DeleteResult`; never throws; skip reparse in cleanup. |
 | `Assets/App.ico` | Application + window icon (`ApplicationIcon`, `Window.Icon`). |
 
@@ -44,4 +45,5 @@ Simple WPF app, code-behind + `ObservableCollection`, no MVVM framework, no exte
 - Single scan root; no live `FileSystemWatcher`.
 - Tree built once per scan; deletions update in memory + rescan not required.
 - Hard links, reparse points, network-of-hardlinks not de-duplicated.
-- Share bar is a `ScaleTransform`-scaled `Border` bound to `ShareFraction` (0–1), not a `ProgressBar`; no `PART_Indicator`.
+- Share bar is a pill-shaped gradient `Border` (`CornerRadius="4"` = half of its 8px height, never an oversized radius like `999` which WPF scales into an ellipse) sized via `ShareWidthConverter` from `ShareFraction` (0–1, min 8px when nonzero), so both caps stay round at every width; not a `ProgressBar`, no `PART_Indicator`.
+- Header loading bar follows `dev/loading bar.txt` in the app's blue accent: `DispatcherTimer` trickles progress toward ~92% while `SetBusy(true)`, then snaps to 100%, fades out and resets on `SetBusy(false)`; `DoubleAnimation` handles fade in/out.

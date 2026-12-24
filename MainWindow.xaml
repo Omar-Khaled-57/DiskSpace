@@ -1,6 +1,7 @@
 ﻿<Window x:Class="DiskSpace.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DiskSpace"
         Title="DiskSpace" Height="720" Width="1100"
         Icon="pack://application:,,,/Assets/App.ico"
         MinHeight="520" MinWidth="800"
@@ -16,9 +17,27 @@
         <SolidColorBrush x:Key="AccentSoft" Color="#EFF6FF"/>
         <SolidColorBrush x:Key="Muted" Color="#6B7280"/>
         <SolidColorBrush x:Key="BarTrack" Color="#E5E7EB"/>
-        <SolidColorBrush x:Key="BarFill" Color="#3B82F6"/>
         <SolidColorBrush x:Key="Danger" Color="#DC2626"/>
         <SolidColorBrush x:Key="DangerSoft" Color="#FEF2F2"/>
+
+        <!-- Pill-shaped share bar -->
+        <LinearGradientBrush x:Key="BarFill" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#3B82F6" Offset="0"/>
+            <GradientStop Color="#2563EB" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- Blue header loading bar (see dev/loading bar.txt) -->
+        <SolidColorBrush x:Key="LoadingBarGlow" Color="#2563EB"/>
+        <LinearGradientBrush x:Key="LoadingBarFill" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#262563EB" Offset="0"/>
+            <GradientStop Color="#2563EB" Offset="0.7"/>
+            <GradientStop Color="#BFDBFE" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="LoadingBarHead" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#00FFFFFF" Offset="0"/>
+            <GradientStop Color="#E6FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+        <local:ShareWidthConverter x:Key="ShareWidthConverter"/>
 
         <!-- Buttons -->
         <Style TargetType="Button" x:Key="DefaultButton">
@@ -135,8 +154,9 @@
             <RowDefinition Height="Auto"/>   <!-- status bar -->
         </Grid.RowDefinitions>
 
-        <!-- TOOLBAR -->
-        <Border Grid.Row="0" Background="{StaticResource Surface}"
+        <!-- TOOLBAR (+ loading bar along its bottom edge) -->
+        <Grid Grid.Row="0">
+        <Border Background="{StaticResource Surface}"
                 BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1" Padding="12,10">
             <DockPanel LastChildFill="True">
                 <!-- Up arrow: go to the parent folder, but never above the scan root. -->
@@ -164,6 +184,25 @@
                 </Border>
             </DockPanel>
         </Border>
+
+        <!-- Blue glowing loading bar (see dev/loading bar.txt) -->
+        <Grid x:Name="LoadingBar" Height="2" VerticalAlignment="Bottom" IsHitTestVisible="False"
+              Opacity="0" SizeChanged="LoadingBar_SizeChanged">
+            <Border x:Name="LoadingBarGlow" HorizontalAlignment="Left" Width="0"
+                    CornerRadius="0,1,1,0" Background="{StaticResource LoadingBarGlow}" Opacity="0.55">
+                <Border.Effect>
+                    <BlurEffect Radius="5"/>
+                </Border.Effect>
+            </Border>
+            <Border x:Name="LoadingBarFill" HorizontalAlignment="Left" Width="0"
+                    CornerRadius="0,1,1,0" ClipToBounds="True"
+                    Background="{StaticResource LoadingBarFill}">
+                <!-- Bright glowing head at the leading edge -->
+                <Border Width="90" HorizontalAlignment="Right"
+                        Background="{StaticResource LoadingBarHead}"/>
+            </Border>
+        </Grid>
+        </Grid>
 
         <!-- SUMMARY -->
         <Border Grid.Row="1" Background="#F9FAFB" BorderBrush="{StaticResource Border}"
@@ -297,14 +336,21 @@
                     <GridViewColumn Header="SHARE" Width="170">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <Grid Width="150" Height="8" Margin="10,4" ClipToBounds="True"
-                                      VerticalAlignment="Center">
-                                    <Border Background="{StaticResource BarTrack}" CornerRadius="999"/>
-                                    <Border Background="{StaticResource BarFill}" CornerRadius="999"
-                                            RenderTransformOrigin="0,0.5">
-                                        <Border.RenderTransform>
-                                            <ScaleTransform ScaleX="{Binding ShareFraction}"/>
-                                        </Border.RenderTransform>
+                                <!-- Radius = half the height (4 of 8): true semicircular caps, flat middle.
+                                     A huge radius like 999 makes WPF scale X/Y separately into an oval. -->
+                                <Grid Width="150" Height="12" Margin="10,4" VerticalAlignment="Center">
+                                    <Border Height="8" VerticalAlignment="Center"
+                                            Background="{StaticResource BarTrack}" CornerRadius="4"/>
+                                    <Border Height="8" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                            CornerRadius="4" Background="{StaticResource BarFill}"
+                                            Width="{Binding ShareFraction, Converter={StaticResource ShareWidthConverter}, ConverterParameter=150}">
+                                        <Border.Effect>
+                                            <DropShadowEffect ShadowDepth="0" BlurRadius="3"
+                                                             Color="#3B82F6" Opacity="0.3"/>
+                                        </Border.Effect>
+                                        <!-- Subtle top gloss -->
+                                        <Border Height="2" Margin="3,1,3,0" VerticalAlignment="Top"
+                                                CornerRadius="1" Background="#40FFFFFF"/>
                                     </Border>
                                 </Grid>
                             </DataTemplate>

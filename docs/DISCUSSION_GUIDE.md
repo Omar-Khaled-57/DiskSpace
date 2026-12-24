@@ -50,7 +50,7 @@ dotnet watch run --project DiskSpace.csproj
 
 | File | What it does | Good discussion point |
 |---|---|---|
-| `MainWindow.xaml` | Layout matching `dev/prototype.html`; toolbar; summary; `GridView`; share bar (`ScaleTransform` + `ShareFraction`, no `ProgressBar`); `Delete`. | WPF XAML; styles; `↑` `UpButton`; hover `Foreground=Black` on `Refresh`. |
+| `MainWindow.xaml` | Layout matching `dev/prototype.html`; toolbar + blue loading bar; summary; `GridView`; pill share bar (`ShareWidthConverter`, no `ProgressBar`); `Delete`. | WPF XAML; styles; `↑` `UpButton`; hover `Foreground=Black` on `Refresh`. |
 | `MainWindow.xaml.cs` | Owns state; `RescanAsync`; `RefreshEntries`; `UpdateSummary`; `UpdateDrive`; `DeleteEntryAsync`. | UI thread vs `Task.Run`; `ObservableCollection`; sorting; confirmation; `RecalcTotals`. |
 | `DiskSpaceScanner.cs` | One recursive pass; `FolderNode` tree; `EnumerationOptions`; skip inaccessible + reparse; `CancellationToken`. | What `TotalSizeOnDisk` means; why skip symlinks/junctions; why `IgnoreInaccessible`. |
 | `SizeOnDiskCalculator.cs` | **Size on disk**: `GetCompressedFileSizeW` + round up to cluster size (`GetDiskFreeSpaceW`; 4096); `RoundUpToCluster`. | Size on disk vs logical length; cluster rounding; NTFS compression/sparse; known hard-link simplification. |
@@ -78,7 +78,7 @@ dotnet watch run --project DiskSpace.csproj
 - `Task.Run`, `CancellationToken`, cancel previous. One tree per scan. No live watching; `Refresh`. `SetBusy`.
 
 ### WPF architecture
-- Single window, code-behind, `ObservableCollection`, no external packages, no MVVM framework. Bindings `Name`, `SizeOnDiskDisplay`, `PercentDisplay`, `PercentOfTotal`, `ShareFraction`, etc. Share bar `ScaleTransform.ScaleX` bound to `ShareFraction` (0–1). `Segoe UI` + `Segoe MDL2 Assets`. `OpenFolderDialog`. `DriveInfo`.
+- Single window, code-behind, `ObservableCollection`, no external packages, no MVVM framework. Bindings `Name`, `SizeOnDiskDisplay`, `PercentDisplay`, `PercentOfTotal`, `ShareFraction`, etc. Pill share bar width = `ShareFraction` (0–1) × 150 px (min 8px when nonzero) via `ShareWidthConverter`; blue header loading bar (`dev/loading bar.txt` style) trickles via `DispatcherTimer` + `DoubleAnimation` during `SetBusy`. `Segoe UI` + `Segoe MDL2 Assets`. `OpenFolderDialog`. `DriveInfo`.
 
 ### Deletion safety
 - Explicit `YesNo`, default `No`, `MessageBoxImage.Warning`. Permanent. Confirmation shows path + size + **cannot be undone**. **Never** auto-delete. **Refuse** scan root / current folder. Failure doesn't change list. `ReadOnly` cleared best-effort. No Recycle Bin. No Undo. See [DELETION](DELETION.md).
@@ -130,7 +130,7 @@ dotnet watch run --project DiskSpace.csproj
 
 ## Limitations
 
-- Windows-only; no live updating; no Recycle Bin; no admin; no undo; hard links counted per link; reparse points skipped; folder's own directory entry not counted; no streaming for huge drives; no MVVM; no tests; no settings; `ScaleTransform` share bar (not `ProgressBar`/`PART_Indicator`). 
+- Windows-only; no live updating; no Recycle Bin; no admin; no undo; hard links counted per link; reparse points skipped; folder's own directory entry not counted; no streaming for huge drives; no MVVM; no tests; no settings; pill share bar sized via `ShareWidthConverter` (not `ProgressBar`/`PART_Indicator`) + blue header loading bar during busy work. 
 - `Directory.Delete(recursive)` can fail if child inaccessible/locked; reported. 
 - No `CancellationToken` exposed in UI for cancel; rescan cancels previous. 
 - No live `FileSystemWatcher`. 

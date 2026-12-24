@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="Assets/screenshot .png" alt="DiskSpace application screenshot" width="100%">
+  <img src="Assets/DiskSpace Windows Explorer Banner.png" alt="DiskSpace banner" width="100%" style="border-radius: 12px;">
 </p>
 
 ## What it does
@@ -25,6 +25,10 @@
 | **Navigate quickly** | Double-click folders to drill in, or use the Up button to move back |
 | **Delete safely** | Permanently delete a file or folder only after an explicit confirmation |
 | **Refresh anytime** | Rescan the current folder with one click |
+
+<p align="center">
+  <img src="Assets/screenshot .png" alt="DiskSpace application screenshot" width="100%" style="border-radius: 8px;">
+</p>
 
 > [!NOTE]
 > **Size on disk** means allocated bytes, not just the logical file length. See [Size on disk](docs/SIZE_ON_DISK.md).
@@ -79,7 +83,10 @@ DiskSpace/
 ├── Assets/
 │   ├── App.ico
 │   ├── App.png
-│   └── screenshot.png
+│   ├── DiskSpace Windows Explorer Banner.png   (README header)
+│   ├── DiskSpace-poster.png                     (LinkedIn poster)
+│   ├── DiskSpace Windows Storage Explorer.png   (4:3 portfolio image)
+│   └── screenshot .png                          (in-app screenshot)
 ├── MainWindow.xaml(.cs)
 ├── DiskSpaceScanner.cs
 ├── SizeOnDiskCalculator.cs
@@ -100,6 +107,14 @@ DiskSpace uses permanent deletion, not the Recycle Bin. Before deleting a file o
 The app refuses to delete the scan root itself, and failures such as permission or file-lock errors are reported without crashing or removing the row.
 
 Read [Deletion safety](docs/DELETION.md) before testing this feature.
+
+## Media
+
+The same artwork is available in three versions: the 3:1 header above (`Assets/DiskSpace Windows Explorer Banner.png`), the square LinkedIn poster below (`Assets/DiskSpace-poster.png`), and a 4:3 version (`Assets/DiskSpace Windows Storage Explorer.png`) used in the portfolio entry.
+
+<p align="center">
+  <img src="Assets/DiskSpace-poster.png" alt="DiskSpace LinkedIn poster" width="420" style="border-radius: 12px;">
+</p>
 
 ## Documentation
 

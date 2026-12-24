@@ -11,6 +11,8 @@ Status:     N items · last scanned …                 message
 
 On launch it scans your user profile. On Windows, a `Scanning…` message shows while it works.
 
+![DiskSpace interface overview](../Assets/DiskSpace Windows Storage Explorer.png)
+
 ## Choosing a folder
 
 - **Browse…** opens a folder picker; pick a folder or drive root (e.g. `C:\`). The app rescans it.
